@@ -1,0 +1,1 @@
+"""Event competition API package."""

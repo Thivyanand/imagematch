@@ -28,3 +28,23 @@ def test_rejects_non_image() -> None:
     response = client.post("/api/v1/compare", files={"first": ("a.png", b"not an image", "image/png"), "second": ("b.png", image_bytes(), "image/png")})
     assert response.status_code == 400
 
+
+def test_original_compare_contract_and_required_multipart_names(monkeypatch) -> None:
+    from app import main
+    from app.similarity import ComparisonResult
+    monkeypatch.setattr(main.limiter, "allow", lambda *args, **kwargs: True)
+    monkeypatch.setattr(main, "compare_images", lambda *_: ComparisonResult(88.0, "Very similar", {"perceptual_hash": 90.0, "structural_similarity": 85.0, "orb_features": 89.0}, "data:image/png;base64,AA=="))
+    response = client.post("/api/v1/compare", files={"first": ("one.png", image_bytes(), "image/png"), "second": ("two.png", image_bytes(), "image/png")})
+    assert response.status_code == 200
+    assert set(response.json()) == {"score", "classification", "metrics", "difference_image"}
+    assert response.json()["difference_image"] == "data:image/png;base64,AA=="
+    wrong_fields = client.post("/api/v1/compare", files={"image1": ("one.png", image_bytes(), "image/png"), "image2": ("two.png", image_bytes(), "image/png")})
+    assert wrong_fields.status_code == 422
+
+
+def test_original_compare_rate_limit_still_rejects_excess_requests(monkeypatch) -> None:
+    from app import main
+    monkeypatch.setattr(main.limiter, "allow", lambda *args, **kwargs: False)
+    response = client.post("/api/v1/compare", files={"first": ("one.png", image_bytes(), "image/png"), "second": ("two.png", image_bytes(), "image/png")})
+    assert response.status_code == 429
+

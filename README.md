@@ -40,6 +40,16 @@ cd frontend && npm test && npm run build
 - Upload validation checks file decoding and signatures through Pillow, supported formats, byte size, dimensions, and decompressed pixel count. The API also includes a process-local rate limiter.
 - The visual result currently returns an in-memory difference image as a data URL for the browser. No upload is persisted.
 
+## Phase 2 database foundation
+
+Phase 2 migrations are in `migrations/`. Apply them manually to a Supabase project only after reviewing the SQL. No live project is configured or contacted by the repository tests. The migration creates a private `reference-images` Storage bucket, denies browser access to base tables, and exposes only narrow public views for event listings, challenge details, and verified leaderboard rows. The submission RPC serializes attempts per participant and enforces event windows and attempt limits inside the database transaction.
+
+Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only in the backend environment. The service-role key bypasses RLS and must never be placed in frontend configuration or exposed to browsers. Organizer API dependencies verify bearer tokens through Supabase Auth and then read the server-managed profile role. Organizer profiles must be provisioned by a trusted operator. Database integration is considered unconfigured until these migrations have been applied and tested against a Supabase project.
+
+The backend event API includes `GET /api/v1/events`, event details and revealed-reference delivery, organizer event management under `/api/v1/admin/events`, reference uploads, participant registration/submission/history, public paginated leaderboards, and pending-submission moderation. Submission requests require `X-Participant-Code` and a fresh `Idempotency-Key`; the key and candidate byte hash are stored only as SHA-256 hashes. New submissions enter `pending` moderation and appear on public rankings only after verification.
+
+For multi-worker deployment, apply migration `003_backend_hardening.sql`: registration, submissions, history, and admin requests then consume atomic shared database quotas. The original `/api/v1/compare` limiter remains process-local; run that endpoint with one worker or enforce its quota at a shared edge gateway. Behind a reverse proxy, configure Uvicorn proxy headers with only the actual trusted proxy addresses in `--forwarded-allow-ips` so request IP quotas cannot be forged by arbitrary `X-Forwarded-For` headers. Wildcard CORS origins are rejected.
+
 ## Docker
 
 The frontend and backend each have a Dockerfile. Run them together with:

@@ -1,0 +1,2 @@
+import type { Config } from "tailwindcss";
+export default { content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"], theme: { extend: { colors: { ink: "#08090d", panel: "#11131a", line: "#242832", cream: "#f4f0e7", orange: "#ff6845", mint: "#9be6bf" }, fontFamily: { sans: ["var(--font-geist)", "sans-serif"], display: ["var(--font-space)", "sans-serif"] } } }, plugins: [] } satisfies Config;

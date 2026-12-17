@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #08090d; color: #f4f0e7; font-family: Arial, sans-serif; }
+button, input { font: inherit; }
+.mesh { background-image: radial-gradient(circle at 20% 10%, rgba(255,104,69,.15), transparent 35%), radial-gradient(circle at 90% 30%, rgba(155,230,191,.09), transparent 30%), linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: auto, auto, 44px 44px, 44px 44px; }
+.upload-dash { border: 1px dashed #3b414d; transition: all .2s ease; }
+.upload-dash:hover, .upload-dash.dragging { border-color: #ff6845; background: rgba(255,104,69,.06); transform: translateY(-2px); }
+.grain { position: relative; }
+.grain::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.06; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); mix-blend-mode:soft-light; }
